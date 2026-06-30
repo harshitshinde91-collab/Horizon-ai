@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Horizon AI</title>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #000;
+      color: #f5f7fb;
+    }
+
+    header {
+      padding: 28px;
+      background: #101010;
+      border-bottom: 1px solid #2b2b2b;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 46px;
+    }
+
+    h2 {
+      margin-top: 0;
+    }
+
+    main {
+      max-width: 1100px;
+      margin: 24px auto;
+      padding: 0 16px;
+      display: grid;
+      gap: 20px;
+    }
+
+    section {
+      background: #111;
+      border: 1px solid #2b2b2b;
+      border-radius: 8px;
+      padding: 22px;
+    }
+
+    .search {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    input {
+      flex: 1;
+      padding: 13px;
+      font-size: 16px;
+      border: 1px solid #3a3a3a;
+      border-radius: 8px;
+      background: #050505;
+      color: white;
+    }
+
+    button {
+      padding: 13px 18px;
+      border: 0;
+      border-radius: 8px;
+      background: #1769e0;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .quick button {
+      margin: 5px;
+      background: #050505;
+      color: #f5f7fb;
+      border: 1px solid #3a3a3a;
+    }
+
+    .card {
+      border: 1px solid #2b2b2b;
+      border-radius: 8px;
+      padding: 16px;
+      margin-top: 12px;
+      background: #050505;
+    }
+
+    .temp {
+      font-size: 58px;
+      font-weight: bold;
+    }
+
+    .grid,
+    .sports {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .weather-grid {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .box {
+      background: #111;
+      border: 1px solid #2b2b2b;
+      border-radius: 8px;
+      padding: 12px;
+    }
+
+    .muted {
+      color: #a8b0bd;
+    }
+
+    .warning {
+      background: #1c1708;
+      border-left: 4px solid #d38b00;
+      padding: 12px;
+      margin-top: 12px;
+      border-radius: 6px;
+      color: #f5d28a;
+    }
+
+    @media (max-width: 700px) {
+      .search,
+      .grid,
+      .sports,
+      .weather-grid {
+        grid-template-columns: 1fr;
+        display: grid;
+      }
+
+      button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <p class="muted">India Weather and Sports Desk</p>
+    <h1>Horizon AI</h1>
+  </header>
+
+  <main>
+    <section>
+      <h2>Uttarakhand District Weather</h2>
+      <p class="muted">Automatic weather reports for Haridwar and Dehradun.</p>
+      <div class="sports" id="districtWeatherBox">
+        <div class="card"><p class="muted">Loading district weather...</p></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Live Weather Reports</h2>
+
+      <form class="search" id="weatherForm">
+        <input id="placeInput" placeholder="Search Indian city, town, or state..." />
+        <button type="submit">Search</button>
+      </form>
+
+      <div class="quick" id="quickCities"></div>
+
+      <div class="card" id="weatherResult">
+        <p class="muted">Search places like Delhi, Mumbai, Jaipur, Kochi, Shillong, Pune, or Bhopal.</p>
+      </div>
+    </section>
+
+    <section>
+      <h2>Live Cricket Scorecards</h2>
+      <p class="muted">Use your CricAPI key.</p>
+
+      <div class="search">
+        <input id="cricketApiKey" placeholder="Paste CricAPI key here" />
+        <button type="button" onclick="loadCricketScores()">Load Cricket</button>
+      </div>
+
+      <div class="sports" id="cricketBox">
+        <div class="card"><p class="muted">Paste your cricket API key and click Load Cricket.</p></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Live Football Scorecards</h2>
+      <p class="muted">Use your API-Football key.</p>
+
+      <div class="search">
+        <input id="footballApiKey" placeholder="Paste API-Football key here" />
+        <button type="button" onclick="loadFootballScores()">Load Football</button>
+      </div>
+
+      <div class="sports" id="footballBox">
+        <div class="card"><p class="muted">Paste your football API key and click Load Football.</p></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>F1 Latest Race Results</h2>
+      <p class="muted">Free F1 results using Jolpica API. No API key needed.</p>
+
+      <button type="button" onclick="loadF1Results()">Load F1 Results</button>
+
+      <div class="sports" id="f1Box">
+        <div class="card"><p class="muted">Click Load F1 Results.</p></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="warning">
+        <strong>Note:</strong> Weather, Haridwar, Dehradun, and F1 work without keys. Cricket and football need API keys.
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const quickCities = [
+      "Delhi", "Mumbai", "Bengaluru", "Chennai",
+      "Kolkata", "Hyderabad", "Jaipur", "Kochi",
+      "Ahmedabad", "Pune", "Bhopal", "Guwahati"
+    ];
+
+    const form = document.getElementById("weatherForm");
+    const input = document.getElementById("placeInput");
+    const result = document.getElementById("weatherResult");
+    const quickBox = document.getElementById("quickCities");
+    const districtWeatherBox = document.getElementById("districtWeatherBox");
+    const cricketBox = document.getElementById("cricketBox");
+    const footballBox = document.getElementById("footballBox");
+    const f1Box = document.getElementById("f1Box");
+
+    quickCities.forEach(city => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = city;
+      btn.onclick = () => getWeather(city);
+      quickBox.appendChild(btn);
+    });
+
+    form.addEventListener("submit", function(event) {
+      event.preventDefault();
+      getWeather(input.value.trim());
+    });
+
+    async function getLocation(place) {
+      const geoUrl = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(place)}&count=5&language=en&format=json`;
+      const geoRes = await fetch(geoUrl);
+      const geoData = await geoRes.json();
+
+      if (!geoData.results || geoData.results.length === 0) return null;
+
+      const indiaLocations = geoData.results.filter(item => item.country_code === "IN");
+      return indiaLocations[0] || geoData.results[0];
+    }
+
+    async function getWeatherData(location) {
+      const weatherUrl =
+        `https://api.open-meteo.com/v1/forecast?latitude=${location.latitude}&longitude=${location.longitude}` +
+        `&current=temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m` +
+        `&daily=temperature_2m_max,temperature_2m_min,precipitation_sum` +
+        `&timezone=Asia/Kolkata&forecast_days=5`;
+
+      const weatherRes = await fetch(weatherUrl);
+      return weatherRes.json();
+    }
+
+    async function getWeather(place) {
+      if (!place) return;
+
+      result.innerHTML = `<p class="muted">Loading weather for ${place}...</p>`;
+
+      try {
+        const location = await getLocation(place);
+
+        if (!location) {
+          result.innerHTML = `<p class="muted">No location found. Try Delhi, Mumbai, Jaipur, Pune, or Kochi.</p>`;
+          return;
+        }
+
+        const weather = await getWeatherData(location);
+        const current = weather.current;
+        const daily = weather.daily;
+
+        result.innerHTML = `
+          <h2>${location.name}, ${location.admin1 || location.country || "India"}</h2>
+          <div class="temp">${Math.round(current.temperature_2m)}°C</div>
+
+          <div class="grid weather-grid">
+            <div class="box"><p class="muted">Humidity</p><strong>${current.relative_humidity_2m}%</strong></div>
+            <div class="box"><p class="muted">Rain</p><strong>${current.precipitation} mm</strong></div>
+            <div class="box"><p class="muted">Wind</p><strong>${current.wind_speed_10m} km/h</strong></div>
+            <div class="box"><p class="muted">Updated</p><strong>${new Date(current.time).toLocaleTimeString("en-IN")}</strong></div>
+          </div>
+
+          <h3>5 Day Forecast</h3>
+
+          <div class="grid weather-grid">
+            ${daily.time.map((day, i) => `
+              <div class="box">
+                <strong>${new Date(day).toLocaleDateString("en-IN", {
+                  weekday: "short",
+                  day: "numeric",
+                  month: "short"
+                })}</strong>
+                <p>${Math.round(daily.temperature_2m_min[i])}° / ${Math.round(daily.temperature_2m_max[i])}°</p>
+                <p class="muted">Rain ${daily.precipitation_sum[i]} mm</p>
+              </div>
+            `).join("")}
+          </div>
+        `;
+      } catch (error) {
+        result.innerHTML = `<p class="muted">Weather could not load. Please check internet connection and try again.</p>`;
+      }
+    }
+
+    async function loadDistrictWeather() {
+      const districts = ["Haridwar", "Dehradun"];
+      districtWeatherBox.innerHTML = `<div class="card"><p class="muted">Loading Haridwar and Dehradun weather...</p></div>`;
+
+      try {
+        const cards = await Promise.all(districts.map(async district => {
+          const location = await getLocation(district);
+          if (!location) {
+            return `<div class="card"><h3>${district}</h3><p class="muted">Weather not found.</p></div>`;
+          }
+
+          const weather = await getWeatherData(location);
+          const current = weather.current;
+          const todayMax = weather.daily.temperature_2m_max[0];
+          const todayMin = weather.daily.temperature_2m_min[0];
+          const rain = weather.daily.precipitation_sum[0];
+
+          return `
+            <div class="card">
+              <p class="muted">${location.admin1 || "Uttarakhand"}</p>
+              <h3>${district}</h3>
+              <div class="temp">${Math.round(current.temperature_2m)}°C</div>
+              <p><strong>Today:</strong> ${Math.round(todayMin)}° / ${Math.round(todayMax)}°</p>
+              <p><strong>Humidity:</strong> ${current.relative_humidity_2m}%</p>
+              <p><strong>Wind:</strong> ${current.wind_speed_10m} km/h</p>
+              <p><strong>Rain:</strong> ${rain} mm</p>
+              <p class="muted">Updated ${new Date(current.time).toLocaleTimeString("en-IN")}</p>
+            </div>
+          `;
+        }));
+
+        districtWeatherBox.innerHTML = cards.join("");
+      } catch (error) {
+        districtWeatherBox.innerHTML = `<div class="card"><p class="muted">District weather could not load.</p></div>`;
+      }
+    }
+
+    async function loadCricketScores() {
+      const apiKey = document.getElementById("cricketApiKey").value.trim();
+
+      if (!apiKey) {
+        cricketBox.innerHTML = `<div class="card"><p class="muted">Please paste your CricAPI key first.</p></div>`;
+        return;
+      }
+
+      localStorage.setItem("horizon_cricket_api_key", apiKey);
+      cricketBox.innerHTML = `<div class="card"><p class="muted">Loading cricket scorecards...</p></div>`;
+
+      try {
+        const cricketUrl = `https://api.cricapi.com/v1/currentMatches?apikey=${apiKey}&offset=0`;
+        const response = await fetch(cricketUrl);
+        const data = await response.json();
+
+        if (!data.data || data.data.length === 0) {
+          cricketBox.innerHTML = `<div class="card"><p class="muted">No cricket matches found right now.</p></div>`;
+          return;
+        }
+
+        cricketBox.innerHTML = data.data.slice(0, 9).map(match => {
+          const scores = match.score && match.score.length
+            ? match.score.map(item => `<p><strong>${item.inning}</strong>: ${item.r}/${item.w} in ${item.o} overs</p>`).join("")
+            : `<p class="muted">Score not available yet.</p>`;
+
+          return `
+            <div class="card">
+              <p class="muted">${match.matchType || "Cricket"}</p>
+              <h3>${match.name}</h3>
+              <p>${match.status || "Status not available"}</p>
+              ${scores}
+            </div>
+          `;
+        }).join("");
+      } catch (error) {
+        cricketBox.innerHTML = `<div class="card"><p class="muted">Could not load cricket scores. Check your API key.</p></div>`;
+      }
+    }
+
+    async function loadFootballScores() {
+      const apiKey = document.getElementById("footballApiKey").value.trim();
+
+      if (!apiKey) {
+        footballBox.innerHTML = `<div class="card"><p class="muted">Please paste your API-Football key first.</p></div>`;
+        return;
+      }
+
+      localStorage.setItem("horizon_football_api_key", apiKey);
+      footballBox.innerHTML = `<div class="card"><p class="muted">Loading football scorecards...</p></div>`;
+
+      try {
+        const response = await fetch("https://v3.football.api-sports.io/fixtures?live=all", {
+          method: "GET",
+          headers: { "x-apisports-key": apiKey }
+        });
+
+        const data = await response.json();
+
+        if (!data.response || data.response.length === 0) {
+          footballBox.innerHTML = `<div class="card"><p class="muted">No live football matches found right now.</p></div>`;
+          return;
+        }
+
+        footballBox.innerHTML = data.response.slice(0, 9).map(match => `
+          <div class="card">
+            <p class="muted">${match.league.name}</p>
+            <h3>${match.teams.home.name} vs ${match.teams.away.name}</h3>
+            <p><strong>${match.teams.home.name}</strong>: ${match.goals.home ?? 0}</p>
+            <p><strong>${match.teams.away.name}</strong>: ${match.goals.away ?? 0}</p>
+            <p class="muted">${match.fixture.status.long}</p>
+          </div>
+        `).join("");
+      } catch (error) {
+        footballBox.innerHTML = `<div class="card"><p class="muted">Could not load football scores. Check your API key.</p></div>`;
+      }
+    }
+
+    async function loadF1Results() {
+      f1Box.innerHTML = `<div class="card"><p class="muted">Loading F1 results...</p></div>`;
+
+      try {
+        const response = await fetch("https://api.jolpi.ca/ergast/f1/current/last/results.json");
+        const data = await response.json();
+        const race = data.MRData.RaceTable.Races[0];
+
+        if (!race || !race.Results) {
+          f1Box.innerHTML = `<div class="card"><p class="muted">No F1 results found.</p></div>`;
+          return;
+        }
+
+        f1Box.innerHTML = race.Results.slice(0, 9).map(driver => `
+          <div class="card">
+            <p class="muted">${race.raceName}</p>
+            <h3>P${driver.position} - ${driver.Driver.givenName} ${driver.Driver.familyName}</h3>
+            <p><strong>Team:</strong> ${driver.Constructor.name}</p>
+            <p><strong>Grid:</strong> ${driver.grid}</p>
+            <p><strong>Points:</strong> ${driver.points}</p>
+            <p class="muted">${driver.status}</p>
+          </div>
+        `).join("");
+      } catch (error) {
+        f1Box.innerHTML = `<div class="card"><p class="muted">Could not load F1 results.</p></div>`;
+      }
+    }
+
+    window.addEventListener("load", function() {
+      const cricketKey = localStorage.getItem("horizon_cricket_api_key");
+      const footballKey = localStorage.getItem("horizon_football_api_key");
+
+      if (cricketKey) document.getElementById("cricketApiKey").value = cricketKey;
+      if (footballKey) document.getElementById("footballApiKey").value = footballKey;
+
+      loadDistrictWeather();
+    });
+  </script>
+</body>
+</html>
